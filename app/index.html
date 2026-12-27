@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f6b41">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Caja - Registro de ventas</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca-app">
+      <span class="logo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9L5 4h14l1.5 5"/><path d="M4.5 10v10h15V10"/><path d="M3.5 9a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.8 0 2.8 2.8 0 0 0 5.6 0"/><path d="M10 20v-5h4v5"/></svg></span>
+      <div><div class="titulo">Caja</div><div class="subtitulo" id="nombreTienda">Registro de ventas</div></div>
+    </div>
+    <button class="estado" id="estadoSync" type="button" title="Sincronizar ahora">…</button>
+  </header>
+
+  <nav class="pestanas" aria-label="Secciones">
+    <button type="button" data-tab="vender" class="activa"><span class="ico-nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6.2"/></svg></span>Vender</button>
+    <button type="button" data-tab="productos"><span class="ico-nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span>Productos</button>
+    <button type="button" data-tab="resumen"><span class="ico-nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>Resumen</button>
+    <button type="button" data-tab="ajustes"><span class="ico-nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>Ajustes</button>
+    <button type="button" data-tab="ayuda"><span class="ico-nav"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><path d="M12 17h.01"/></svg></span>Ayuda</button>
+  </nav>
+
+  <!-- ===================== VENDER ===================== -->
+  <section id="tab-vender" class="tab activa">
+    <div class="escaner">
+      <div id="camaraCaja" class="camara oculto">
+        <div id="lector"></div>
+        <div class="camara-msg" id="camaraMsg">Apunta al código de barras</div>
+      </div>
+      <button type="button" class="btn btn-primario btn-escanear" id="btnCamara"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg> Escanear código</button>
+      <form id="formCodigo" class="campo-codigo" autocomplete="off">
+        <input id="inputCodigo" type="text" inputmode="numeric" placeholder="Código o lector USB" aria-label="Código de barras">
+        <button type="submit" class="btn">Agregar</button>
+      </form>
+    </div>
+
+    <div class="encabezado-lista oculto" id="encabezadoCarrito">
+      <h3>Carrito · <span id="numLineas">0</span></h3>
+      <button type="button" class="btn-texto" id="btnVaciar">Vaciar</button>
+    </div>
+    <ul id="carrito" class="lista"></ul>
+    <div id="carritoVacio" class="vacio">
+      <svg viewBox="0 0 96 64" aria-hidden="true"><rect x="4" y="6" width="88" height="52" rx="10" fill="#e6f4ec"/><g fill="#12804d"><rect x="18" y="18" width="4" height="28" rx="1"/><rect x="26" y="18" width="2" height="28" rx="1"/><rect x="32" y="18" width="6" height="28" rx="1"/><rect x="42" y="18" width="2" height="28" rx="1"/><rect x="48" y="18" width="4" height="28" rx="1"/><rect x="56" y="18" width="2" height="28" rx="1"/><rect x="62" y="18" width="6" height="28" rx="1"/><rect x="72" y="18" width="2" height="28" rx="1"/></g><rect x="10" y="31" width="76" height="2" rx="1" fill="#f47230"/></svg>
+      <b>El carrito está vacío</b>
+      Escanea un producto para empezar.
+    </div>
+
+    <div class="pie-venta">
+      <div class="total-bloque">
+        <span class="etiqueta-total">Total · <span id="numArticulos">0</span> artículos</span>
+        <strong id="totalVenta">$0.00</strong>
+      </div>
+      <button type="button" class="btn btn-primario btn-cobrar" id="btnCobrar">Cobrar</button>
+    </div>
+  </section>
+
+  <!-- ===================== PRODUCTOS ===================== -->
+  <section id="tab-productos" class="tab">
+    <div class="buscador">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="buscarProducto" type="search" placeholder="Buscar por nombre o código" aria-label="Buscar producto">
+    </div>
+    <div class="fila">
+      <button type="button" class="btn btn-grande" id="btnNuevoProducto">+ Nuevo producto</button>
+      <button type="button" class="btn" id="btnRecargarProductos" title="Actualizar catálogo">⟳</button>
+    </div>
+    <div class="nota" id="infoProductos"></div>
+    <div class="nota">Toca un producto para cambiar su precio, nombre o foto.</div>
+    <ul id="listaProductos" class="lista"></ul>
+  </section>
+
+  <!-- ===================== RESUMEN ===================== -->
+  <section id="tab-resumen" class="tab">
+    <div class="fila">
+      <select id="periodoResumen">
+        <option value="hoy">Hoy</option>
+        <option value="ayer">Ayer</option>
+        <option value="semana">Últimos 7 días</option>
+        <option value="mes">Este mes</option>
+      </select>
+      <button type="button" class="btn" id="btnResumen">Ver</button>
+    </div>
+    <div id="resumenServidor" class="tarjeta"><span class="rotulo">Elige el periodo y toca <b>Ver</b> para consultar las ventas de todos los celulares.</span></div>
+    <a class="enlace-analisis" href="analisis.html">
+      <span class="ico-caja"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>
+      <span><b>Análisis y pronósticos</b><span>Horas pico, tendencia, qué resurtir</span></span>
+      <span class="flecha">›</span>
+    </a>
+    <h3>Ventas de este celular</h3>
+    <ul id="historial" class="lista"></ul>
+  </section>
+
+  <!-- ===================== AJUSTES ===================== -->
+  <section id="tab-ajustes" class="tab">
+    <form id="formAjustes" class="formulario" autocomplete="off">
+      <div class="tarjeta">
+        <span class="seccion-titulo">Conexión con Supabase</span>
+        <label>URL del proyecto
+          <input name="url" type="url" placeholder="https://xxxx.supabase.co" required>
+        </label>
+        <label>Clave pública
+          <input name="key" type="text" placeholder="eyJhbGciOi… o sb_publishable_…" required>
+          <span class="ayuda-campo">La «anon» o «publishable». Nunca la service_role.</span>
+        </label>
+        <label>Clave de la tienda
+          <input name="clave" type="password" placeholder="La que pusiste en la tabla config" required>
+        </label>
+      </div>
+      <div class="tarjeta">
+        <span class="seccion-titulo">Este celular</span>
+        <label>Nombre del vendedor o caja
+          <input name="vendedor" type="text" placeholder="Ej. Caja 1 - María">
+        </label>
+        <label>Símbolo de moneda
+          <input name="moneda" type="text" maxlength="4" value="$">
+        </label>
+      </div>
+      <div class="fila">
+        <button type="submit" class="btn btn-primario btn-grande">Guardar y probar conexión</button>
+      </div>
+    </form>
+    <div id="resultadoAjustes" class="nota"></div>
+    <div class="tarjeta">
+      <span class="seccion-titulo">Envíos pendientes</span>
+      <div class="nota" id="infoCola"></div>
+      <div class="fila">
+        <button type="button" class="btn btn-grande" id="btnSyncAhora">Sincronizar ahora</button>
+        <button type="button" class="btn btn-peligro" id="btnBorrarErrores">Descartar errores</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== AYUDA ===================== -->
+  <section id="tab-ayuda" class="tab ayuda">
+    <div class="tarjeta">
+      <h2>¿Cómo funciona?</h2>
+      <p class="intro">Cada venta se guarda primero en este celular y luego se sube sola a la base de datos. Por eso puedes vender aunque se vaya el internet.</p>
+      <ol class="flujo">
+        <li><b>1</b>Escanea</li>
+        <li><b>2</b>Revisa el carrito</li>
+        <li><b>3</b>Cobra</li>
+        <li><b>4</b>Se sube sola</li>
+      </ol>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Primeros pasos <span class="progreso" id="ayudaProgreso"></span></h2>
+      <ul class="pasos" id="ayudaPasos"></ul>
+    </div>
+
+    <h3>Guía paso a paso</h3>
+
+    <details>
+      <summary>📷 Vender con la cámara</summary>
+      <div class="cuerpo">
+        <ol>
+          <li>En <b>Vender</b> toca <b>📷 Escanear</b>.</li>
+          <li>Apunta al código de barras a unos 10–15 cm, con buena luz, y mantén el celular quieto.</li>
+          <li>Suena un bip y el producto aparece en el carrito. Si escaneas otra vez el mismo, suma 1.</li>
+          <li>Con <b>−</b> y <b>+</b> cambias la cantidad. Con <b>−</b> en 1 se quita del carrito.</li>
+        </ol>
+        <p>¿No hay código o no lo lee? Escríbelo en el cuadro <b>Código</b> y toca <b>Agregar</b>.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>🔫 Usar un lector USB o Bluetooth</summary>
+      <div class="cuerpo">
+        <p>Es lo mejor si la cámara del celular no enfoca de cerca.</p>
+        <ol>
+          <li>Conecta el lector (USB con adaptador OTG) o emparéjalo por Bluetooth.</li>
+          <li>Toca el cuadro <b>Código</b> en la pestaña Vender.</li>
+          <li>Dispara el lector: cada código se agrega solo, sin tocar nada más.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>💵 Cobrar</summary>
+      <div class="cuerpo">
+        <ol>
+          <li>Toca <b>Cobrar</b>, abajo del carrito.</li>
+          <li>Elige la forma de pago: efectivo, tarjeta o transferencia.</li>
+          <li>En efectivo, escribe con cuánto pagó el cliente y la app te dice el cambio.</li>
+          <li>Toca <b>Confirmar venta</b>. El carrito se vacía y la venta queda guardada.</li>
+        </ol>
+        <p><b>Vaciar</b> borra el carrito sin registrar nada, por si el cliente se arrepiente.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>🏷️ Productos nuevos, precios y fotos</summary>
+      <div class="cuerpo">
+        <ul>
+          <li><b>Producto nuevo:</b> escanéalo. Si la app no lo conoce, te pide nombre y precio y lo da de alta para todos los celulares.</li>
+          <li><b>Cambiar precio o nombre:</b> toca el producto en el carrito o en la pestaña <b>Productos</b>. La ficha se abre con el cursor en el precio.</li>
+          <li><b>Foto:</b> en la misma ficha, <b>📷 Tomar foto</b> o <b>🖼 Galería</b>. <b>↻</b> la gira y <b>Quitar</b> la borra.</li>
+          <li><b>Existencias:</b> si cargas cuántas piezas tienes (en Supabase, columna <b>stock</b> de la tabla productos), la app las descuenta con cada venta y te avisa en el análisis cuándo resurtir.</li>
+        </ul>
+        <p>Un precio nuevo solo cuenta para las ventas que siguen; las anteriores se quedan con su precio.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>📶 Sin internet y el botón de arriba</summary>
+      <div class="cuerpo">
+        <p>El botón de la esquina te dice si todo ya está en la base de datos:</p>
+        <ul class="chips">
+          <li><span class="estado ok">Al día</span> Todo está subido.</li>
+          <li><span class="estado pend">3 pendientes</span> Hay ventas o cambios esperando subir.</li>
+          <li><span class="estado off">Sin conexión</span> No hay internet. Sigue vendiendo normal.</li>
+          <li><span class="estado off">⚠ Clave incorrecta</span> Revisa la clave de la tienda en Ajustes.</li>
+        </ul>
+        <p>Las ventas pendientes se suben solas cuando vuelve el internet. Si quieres forzarlo, toca el botón.</p>
+        <p><b>Importante:</b> no borres los datos del navegador ni desinstales la app mientras haya pendientes, porque esas ventas solo están en este celular.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>📊 Ver cuánto se ha vendido</summary>
+      <div class="cuerpo">
+        <ul>
+          <li><b>Resumen → Ver</b> muestra el total de hoy, ayer, los últimos 7 días o el mes de <b>todos</b> los celulares, por forma de pago, y los productos más vendidos.</li>
+          <li>Abajo aparece la lista de ventas hechas en <b>este</b> celular.</li>
+          <li><b>📊 Análisis</b> muestra horas pico, tendencia, pronóstico, qué productos resurtir y cuáles se compran juntos.</li>
+        </ul>
+        <p><a class="btn btn-grande enlace-analisis" href="analisis.html">📊 Abrir el análisis</a></p>
+      </div>
+    </details>
+
+    <details>
+      <summary>📱 Varios celulares en la tienda</summary>
+      <div class="cuerpo">
+        <ol>
+          <li>Abre la misma dirección de la app en cada celular.</li>
+          <li>En <b>Ajustes</b> pon los mismos datos de conexión, pero un <b>nombre de caja o vendedor</b> distinto en cada uno.</li>
+          <li>Los productos, precios y fotos se comparten. En el <b>análisis</b> puedes ver cuánto vendió cada caja.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>🛠️ Problemas comunes</summary>
+      <div class="cuerpo">
+        <ul>
+          <li><b>La cámara no abre:</b> da permiso de cámara al navegador. La app tiene que estar publicada con <b>https</b>.</li>
+          <li><b>La cámara no lee el código:</b> más luz, aleja un poco el celular o usa un lector USB/Bluetooth.</li>
+          <li><b>Se queda en "pendientes":</b> revisa el internet y toca el botón de arriba. Si el proyecto de Supabase estuvo 7 días sin uso, hay que reactivarlo en supabase.com.</li>
+          <li><b>"Con error":</b> el servidor rechazó algo (por ejemplo, un precio inválido). En Ajustes ves el detalle y puedes descartarlo.</li>
+          <li><b>No veo un producto que dio de alta otro celular:</b> toca el botón de arriba para sincronizar.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================== MODALES ===================== -->
+  <div id="modalProducto" class="modal oculto">
+    <form class="modal-caja" id="formProducto" autocomplete="off">
+      <h2 id="tituloModalProducto">Producto nuevo</h2>
+      <div class="foto-editor">
+        <img id="fotoPreview" class="foto-grande oculto" alt="Foto del producto">
+        <div id="sinFoto" class="sin-foto">Sin foto</div>
+        <div class="foto-botones">
+          <label class="btn btn-archivo">📷 Tomar foto
+            <input id="inputFotoCamara" type="file" accept="image/*" capture="environment">
+          </label>
+          <label class="btn btn-archivo">🖼 Galería
+            <input id="inputFotoGaleria" type="file" accept="image/*">
+          </label>
+          <button type="button" class="btn oculto" id="btnGirarFoto" title="Girar">↻</button>
+          <button type="button" class="btn btn-peligro oculto" id="btnQuitarFoto">Quitar</button>
+        </div>
+      </div>
+      <label>Código
+        <input name="codigo" type="text" inputmode="numeric" required>
+      </label>
+      <label>Nombre
+        <input name="nombre" type="text" required>
+      </label>
+      <label>Precio
+        <span class="campo-precio" style="display:block"><span class="signo" id="signoPrecio">$</span><input name="precio" type="number" step="0.01" min="0" inputmode="decimal" required></span>
+      </label>
+      <label class="check" id="campoAgregar"><input name="agregar" type="checkbox" checked> Agregar al carrito</label>
+      <div class="fila">
+        <button type="button" class="btn" data-cerrar>Cancelar</button>
+        <button type="submit" class="btn btn-primario btn-grande">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="modalCobro" class="modal oculto">
+    <form class="modal-caja" id="formCobro" autocomplete="off">
+      <h2>Cobrar</h2>
+      <div class="total-cobro" id="totalCobro">$0.00</div>
+      <select name="metodo" class="oculto" aria-hidden="true" tabindex="-1">
+        <option value="efectivo">Efectivo</option>
+        <option value="tarjeta">Tarjeta</option>
+        <option value="transferencia">Transferencia</option>
+      </select>
+      <div class="segmentos" id="segMetodo" role="group" aria-label="Forma de pago">
+        <button type="button" data-metodo="efectivo" class="activo"><span class="emoji">💵</span>Efectivo</button>
+        <button type="button" data-metodo="tarjeta"><span class="emoji">💳</span>Tarjeta</button>
+        <button type="button" data-metodo="transferencia"><span class="emoji">📲</span>Transferencia</button>
+      </div>
+      <div id="campoPago">
+        <label>¿Con cuánto paga?
+          <input name="pago" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Opcional">
+        </label>
+        <div class="rapidos" id="pagosRapidos"></div>
+      </div>
+      <div class="cambio" id="cambio"></div>
+      <div class="fila">
+        <button type="button" class="btn" data-cerrar>Cancelar</button>
+        <button type="submit" class="btn btn-primario btn-grande">Confirmar venta</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="aviso" class="aviso oculto"></div>
+
+  <!-- La librería del escáner (html5-qrcode) se carga desde app.js solo cuando se usa la cámara -->
+  <script src="app.js"></script>
+</body>
+</html>

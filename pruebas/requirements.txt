@@ -1,0 +1,5 @@
+# Servidor de prueba: PostgreSQL embebido + driver
+pixeltable-pgserver
+psycopg[binary]>=3.1
+# Solo para pruebas/probar_sql.py
+pandas>=2.0
