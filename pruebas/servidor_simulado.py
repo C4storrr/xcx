@@ -9,8 +9,10 @@ Uso:
     python pruebas/servidor_simulado.py --demo    -> carga 90 días de ventas de ejemplo
 Abre http://localhost:8787 y en Ajustes: URL http://localhost:8787, key "prueba", clave "1234".
 POST /__offline alterna el modo "sin internet" (para probar la cola sin conexión).
+POST /__lento alterna "señal muy débil": los archivos de la app tardan 8 s en llegar.
+POST /__nueva_version simula que se publicó una versión nueva de la app (cambia index.html).
 """
-import datetime as dt, decimal, json, os, shutil, sys, tempfile, uuid
+import datetime as dt, decimal, json, os, shutil, sys, tempfile, time, uuid
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -21,7 +23,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, '..', 'app')
 ESQUEMA = os.path.join(AQUI, '..', 'supabase', 'esquema.sql')
 CLAVE = '1234'
-estado = {'offline': False}
+estado = {'offline': False, 'lento': 0, 'version_prueba': 0}
 
 
 def preparar_base(con, demo):
@@ -113,6 +115,12 @@ class H(SimpleHTTPRequestHandler):
         if ruta == '/__offline':
             estado['offline'] = not estado['offline']
             return self.responder(200, estado)
+        if ruta == '/__lento':
+            estado['lento'] = 0 if estado['lento'] else 8
+            return self.responder(200, estado)
+        if ruta == '/__nueva_version':
+            estado['version_prueba'] += 1
+            return self.responder(200, estado)
         if not ruta.startswith('/rest/v1/rpc/'):
             return self.responder(404, {'message': 'no existe'})
         if estado['offline']:
@@ -164,6 +172,19 @@ class H(SimpleHTTPRequestHandler):
                                   for r in c.execute('select codigo, nombre, precio, stock, tiene_foto, foto_version from productos')},
                     'fotos': {r[0]: r[1] for r in c.execute('select codigo, length(foto) from producto_fotos')},
                     **estado})
+        if estado['lento']:
+            time.sleep(estado['lento'])           # señal muy débil
+        ruta = urlparse(self.path).path
+        if estado['version_prueba'] and ruta in ('/', '/index.html'):
+            # versión "nueva" de la app: index.html con una marca, siempre completo (sin 304)
+            html = open(os.path.join(RAIZ, 'index.html'), encoding='utf-8').read().replace(
+                '<head>', f'<head>\n  <meta name="version-prueba" content="{estado["version_prueba"]}">', 1).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
+            return
         return super().do_GET()
 
 

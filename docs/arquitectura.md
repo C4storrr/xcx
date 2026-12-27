@@ -138,7 +138,7 @@ sequenceDiagram
     A->>A: id = UUID nuevo
     A->>Q: agregar {tipo: venta, datos}
     A-->>C: carrito vacío (al instante)
-    loop cada 30 s, al volver la red o al tocar el estado
+    loop cada 30 s, al volver la red, al volver a la app, tras cada venta o al tocar el estado
         A->>Q: tomar el primero
         A->>S: registrar_venta(id, …)
         alt éxito o duplicada
@@ -155,6 +155,9 @@ sequenceDiagram
     A->>S: obtener_productos (catálogo actualizado)
 ```
 
+- **Guardado seguro**: la venta se escribe en la cola de `localStorage` **antes** de vaciar el carrito. Si el celular no tiene espacio y no se puede guardar, el carrito se conserva y se avisa.
+- **Almacenamiento permanente**: al arrancar, la app pide `navigator.storage.persist()`. Con eso el navegador no borra la cola aunque el celular se quede sin espacio (Chrome lo concede a las apps instaladas en la pantalla de inicio).
+- **Detección de "sin internet"**: `navigator.onLine` más el resultado del último intento. Muestra el aviso amarillo con las ventas pendientes, y el Resumen se calcula con el historial local.
 - **Idempotencia**: el `id` de la venta lo genera el celular. `registrar_venta` hace `insert … on conflict (id) do nothing`: si la respuesta se perdió y se reintenta, la venta no se duplica ni se descuenta dos veces el inventario.
 - **Orden**: la cola se procesa en orden (FIFO), con tres tipos de elementos: `venta`, `producto` y `foto`.
 - **Catálogo**: después de subir la cola se baja el catálogo. Los cambios locales pendientes se mezclan encima, para que no "regrese" un precio viejo.
@@ -165,9 +168,39 @@ sequenceDiagram
 
 ## Service worker
 
-- **Archivos de la app**: primero la red y, si falla, la caché. Así siempre se usa la versión más nueva cuando hay internet. Sin internet, una página que no se encuentre en caché cae en `index.html`.
+Estrategia **"primero lo guardado"**, pensada para señal mala:
+
+```mermaid
+sequenceDiagram
+    participant P as Página
+    participant W as sw.js
+    participant C as Caché (copia guardada)
+    participant S as Servidor de la app
+    P->>W: abrir index.html
+    W->>C: buscar
+    C-->>W: copia guardada
+    W-->>P: responde al instante (con o sin señal)
+    par en segundo plano
+        W->>S: ¿cambió algún archivo? (petición condicional, 304 si no)
+        alt hay cambios y se descargaron todos
+            W->>C: reemplazar la copia completa
+        else sin red o falta alguno
+            W->>W: no tocar nada, revisar la próxima vez
+        end
+    end
+    Note over P,C: la versión nueva se usa la siguiente vez que se abre la app
+```
+
+- **Archivos de la app**:
+  - siempre se sirven desde la caché, así que abren al instante aunque no haya señal o la señal sea tan débil que nada carga;
+  - al abrir la app (como máximo cada 5 minutos) se revisa en segundo plano si el servidor tiene archivos distintos;
+  - solo si se descargaron **todos** se reemplaza la copia: nunca se mezcla el `index.html` de una versión con el `app.js` de otra.
+- **Primera instalación**: precarga todos los archivos con `cache: 'reload'`, para no guardar copias viejas de la caché HTTP.
 - **Librería del escáner** (jsDelivr): primero la caché, porque nunca cambia (versión fija `2.3.8`).
-- **Versión**: la constante `VERSION` en `sw.js` nombra la caché. Al cambiarla se descarga todo de nuevo y se borran las cachés viejas.
+- **Supabase** y las rutas `/rest/` y `/__*`: no pasan por el service worker.
+- **`VERSION`** solo nombra la caché. No hace falta cambiarla al modificar archivos: cambiarla obliga a descargar todo desde cero. Si se agrega un archivo a la app, hay que sumarlo a `LOCALES`.
+
+Todo esto lo comprueba [`pruebas/probar_sin_internet.py`](../pruebas/probar_sin_internet.py) con un navegador real.
 
 ## Análisis en SQL (`analisis_ventas`)
 

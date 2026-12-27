@@ -98,10 +98,13 @@ Hay dos formas, y se pueden combinar:
 
 1. **Base de datos**: vuelve a pegar y ejecutar **completo** `supabase/esquema.sql` en el SQL Editor. Es seguro: no borra datos, solo agrega o actualiza tablas y funciones.
 2. **App**: vuelve a publicar la carpeta `app/`. Con GitHub Pages basta con subir los cambios a `main`.
-3. Los celulares bajan la versión nueva solos la próxima vez que abran la app con internet.
+3. **Los celulares se actualizan solos**:
+   - al abrir la app con internet, revisa en segundo plano si hay cambios y los descarga;
+   - la versión nueva se ve **la siguiente vez** que se abre la app;
+   - mientras tanto se sigue usando la anterior, así que nunca se queda a medias.
 
 > [!TIP]
-> Si modificas tú mismo algún archivo de `app/`, sube el número de `VERSION` en [`app/sw.js`](../app/sw.js) (por ejemplo de `caja-v5` a `caja-v6`). Así los celulares se enteran de que hay versión nueva.
+> Si agregas un archivo nuevo a `app/`, súmalo a la lista `LOCALES` de [`app/sw.js`](../app/sw.js) para que también funcione sin internet.
 
 ## Plan gratuito de Supabase
 
