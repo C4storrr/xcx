@@ -31,10 +31,40 @@ Qué imita el servidor:
 Rutas de depuración:
 
 - `POST /__offline`: simula que se cae el servidor, para probar la cola sin conexión. Llamarla otra vez lo restablece.
-- `GET /__estado`: muestra conteos de la base.
+- `POST /__lento`: simula señal muy débil. Los archivos de la app tardan 8 s en llegar.
+- `POST /__nueva_version`: simula que se publicó una versión nueva. Sirve `index.html` con una marca.
+- `GET /__estado`: muestra conteos de la base y el estado de los interruptores anteriores.
 
 > [!TIP]
-> El service worker solo se registra en `localhost` o con `https`. Si pruebas desde `127.0.0.1` no hay caché sin conexión, lo cual es útil para descartar problemas de caché.
+> El service worker se registra en `https`, `localhost` y `127.0.0.1`. Como sirve primero la copia guardada, después de editar un archivo hay que **abrir la app dos veces** para ver el cambio. También puedes borrar los datos del sitio en las herramientas del navegador.
+
+## Prueba del modo sin internet (navegador real)
+
+```bash
+pip install -r pruebas/requirements.txt playwright
+python pruebas/probar_sin_internet.py            # usa Microsoft Edge; con --chrome usa Google Chrome
+python pruebas/probar_sin_internet.py --ver      # para ver el navegador mientras prueba
+```
+
+Usa el Edge o Chrome que ya tengas instalado, sin descargar otro navegador. Arranca su propio servidor de prueba y comprueba:
+
+1. La app queda guardada en el celular la primera vez que se abre.
+2. En **modo avión** abre igual, muestra el aviso "Sin internet", deja vender y descuenta existencias.
+3. Las ventas siguen guardadas después de cerrar y volver a abrir la app sin internet.
+4. El Resumen sin internet muestra lo vendido en ese celular.
+5. Al volver la conexión las ventas se suben solas, **una sola vez**, y el inventario se descuenta una sola vez.
+6. Con **señal muy débil** la app abre al instante.
+7. Una **versión nueva** se descarga en segundo plano y se usa al volver a abrir la app.
+
+Termina con `TODO CORRECTO`. También guarda la captura `docs/img/sin-internet.png`.
+
+### Detalle de una venta
+
+```bash
+python pruebas/probar_detalle_venta.py           # mismas opciones: --chrome, --ver
+```
+
+Comprueba que al tocar una venta en "Ventas de este celular" se ven productos, cantidades, precios, total, pago y cambio; que funciona sin internet; y que las ventas de versiones anteriores (sin productos guardados) los traen del servidor con `exportar_ventas` y luego quedan disponibles sin internet. Guarda la captura `docs/img/detalle-venta.png`.
 
 ## Pruebas de la base de datos
 
@@ -94,7 +124,7 @@ jupyter nbconvert --to notebook --execute --inplace analisis/analisis_ventas.ipy
   - `security definer`, `set search_path = public`;
   - `perform _verificar_clave(p_clave)` como primera línea;
   - `revoke … from public` y `grant execute … to anon, authenticated`.
-- **Al cambiar archivos de `app/`**, sube `VERSION` en `app/sw.js`. Si agregas un archivo, súmalo a su lista de precarga.
+- **Archivos de `app/`**: si agregas uno, súmalo a `LOCALES` en `app/sw.js`. No hace falta cambiar `VERSION`: los celulares detectan los cambios solos.
 - **Gráficas del panel**:
   - colores categóricos fijos (azul, naranja, aqua) y escala secuencial de un solo tono;
   - los estados siempre con icono y texto;
@@ -103,9 +133,9 @@ jupyter nbconvert --to notebook --execute --inplace analisis/analisis_ventas.ipy
 
 ## Publicar una versión
 
-1. Sube `VERSION` en `app/sw.js`.
-2. Corre `python pruebas/probar_sql.py` si cambiaste el esquema.
-3. Prueba la caja y el panel con `python pruebas/servidor_simulado.py --demo`.
+1. Corre `python pruebas/probar_sql.py` si cambiaste el esquema, y `python pruebas/probar_sin_internet.py` y `python pruebas/probar_detalle_venta.py` si tocaste la app.
+2. Si agregaste archivos a `app/`, súmalos a `LOCALES` en `app/sw.js`.
+3. Revisa a mano la caja y el panel con `python pruebas/servidor_simulado.py --demo`.
 4. Anota los cambios en [CHANGELOG.md](../CHANGELOG.md).
 5. Haz commit y push a `main`: el flujo de GitHub Actions publica `app/` en GitHub Pages.
 6. Si cambió el esquema, avisa que hay que volver a ejecutar `esquema.sql` en Supabase.

@@ -15,11 +15,11 @@ No se instala desde ninguna tienda de apps: se abre en el navegador y se agrega 
 | | |
 |---|---|
 | 📷 **Escanea** | Lee códigos con la cámara o con un lector USB/Bluetooth. |
-| 📶 **Funciona sin internet** | Cada venta se guarda primero en el celular y se sube sola cuando vuelve la conexión. |
+| 📶 **Funciona sin internet** | Abre al instante aunque no haya señal. Cada venta se guarda primero en el celular y se sube sola cuando vuelve la conexión, sin duplicarse. |
 | 🔁 **No duplica ventas** | Cada venta lleva un identificador único: aunque un envío se repita, cuenta una sola vez. |
 | 🏷️ **Productos** | Un código desconocido se da de alta al momento. Precio, nombre y foto se editan desde cualquier celular. |
 | 📦 **Existencias** | Se descuentan con cada venta y el análisis avisa cuándo resurtir. |
-| 📊 **Resumen** | Total de hoy, ayer, la semana o el mes, por forma de pago, y productos más vendidos. |
+| 📊 **Resumen** | Total de hoy, ayer, la semana o el mes, por forma de pago, y productos más vendidos. Toca una venta de este celular para ver sus productos y cantidades. |
 | 🔬 **Análisis** | Tendencia, pronóstico, horas pico, ABC/Pareto, productos que se compran juntos, días atípicos, efecto de los precios. |
 | ❓ **Ayuda** | Guía paso a paso dentro de la app, con una lista de primeros pasos que se palomea sola. |
 | 📱 **Varios celulares** | Todos comparten el mismo catálogo y las mismas ventas. |

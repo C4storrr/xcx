@@ -31,6 +31,10 @@
 
   <!-- ===================== VENDER ===================== -->
   <section id="tab-vender" class="tab activa">
+    <div id="bannerSinRed" class="banner-sin-red oculto" role="status">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 5.2-2.7M16.8 11.1A10 10 0 0 1 19 12.5M8.5 16.1a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg>
+      <div><b>Sin internet</b><span id="bannerSinRedTexto"></span></div>
+    </div>
     <div class="escaner">
       <div id="camaraCaja" class="camara oculto">
         <div id="lector"></div>
@@ -96,7 +100,8 @@
       <span class="flecha">›</span>
     </a>
     <h3>Ventas de este celular</h3>
-    <ul id="historial" class="lista"></ul>
+    <p class="nota pista">Toca una venta para ver qué se vendió.</p>
+    <ul id="historial" class="lista historial"></ul>
   </section>
 
   <!-- ===================== AJUSTES ===================== -->
@@ -220,7 +225,7 @@
           <li><span class="estado off">Sin conexión</span> No hay internet. Sigue vendiendo normal.</li>
           <li><span class="estado off">⚠ Clave incorrecta</span> Revisa la clave de la tienda en Ajustes.</li>
         </ul>
-        <p>Las ventas pendientes se suben solas cuando vuelve el internet. Si quieres forzarlo, toca el botón.</p>
+        <p>Sin internet aparece un <b>aviso amarillo</b> arriba de la pantalla Vender con cuántas ventas esperan. Puedes cerrar la app o apagar el celular: <b>las ventas no se pierden</b> y se suben solas cuando vuelve la señal. Si quieres forzarlo, toca el botón.</p>
         <p><b>Importante:</b> no borres los datos del navegador ni desinstales la app mientras haya pendientes, porque esas ventas solo están en este celular.</p>
       </div>
     </details>
@@ -230,7 +235,7 @@
       <div class="cuerpo">
         <ul>
           <li><b>Resumen → Ver</b> muestra el total de hoy, ayer, los últimos 7 días o el mes de <b>todos</b> los celulares, por forma de pago, y los productos más vendidos.</li>
-          <li>Abajo aparece la lista de ventas hechas en <b>este</b> celular.</li>
+          <li>Abajo aparece la lista de ventas hechas en <b>este</b> celular. <b>Toca una</b> para ver qué productos se vendieron, cuántos de cada uno, el total y el cambio.</li>
           <li><b>📊 Análisis</b> muestra horas pico, tendencia, pronóstico, qué productos resurtir y cuáles se compran juntos.</li>
         </ul>
         <p><a class="btn btn-grande enlace-analisis" href="analisis.html">📊 Abrir el análisis</a></p>
@@ -295,6 +300,19 @@
         <button type="submit" class="btn btn-primario btn-grande">Guardar</button>
       </div>
     </form>
+  </div>
+
+  <div id="modalVenta" class="modal oculto">
+    <div class="modal-caja">
+      <h2 id="ventaTitulo">Venta</h2>
+      <div class="total-cobro" id="ventaTotal"></div>
+      <div class="venta-datos" id="ventaDatos"></div>
+      <ul class="detalle-venta" id="ventaItems"></ul>
+      <div class="nota oculto" id="ventaInfo"></div>
+      <div class="fila">
+        <button type="button" class="btn btn-grande" data-cerrar>Cerrar</button>
+      </div>
+    </div>
   </div>
 
   <div id="modalCobro" class="modal oculto">

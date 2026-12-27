@@ -12,7 +12,7 @@ Arriba está el nombre de la caja y el **estado de la sincronización**. Abajo e
 |---|---|
 | **Vender** | Escanear, armar el carrito y cobrar. |
 | **Productos** | Ver el catálogo, buscar y editar precio, nombre o foto. |
-| **Resumen** | Cuánto se vendió (todos los celulares) y las ventas de este celular. Desde aquí se abre el **📊 Análisis**. |
+| **Resumen** | Cuánto se vendió (todos los celulares) y las ventas de este celular; toca una para ver sus productos. Desde aquí se abre el **📊 Análisis**. |
 | **Ajustes** | Datos de conexión, nombre de la caja y envíos pendientes. |
 | **Ayuda** | Guía paso a paso y lista de primeros pasos. |
 
@@ -50,7 +50,18 @@ Todos los cambios llegan a los demás celulares, incluso los que se hacen sin in
 
 ## Sin internet
 
-La app está hecha para seguir vendiendo cuando falla la señal. El botón de la esquina indica el estado:
+La app está hecha para seguir vendiendo cuando falla la señal:
+
+- **Abre al instante** aunque no haya internet o la señal sea muy mala, porque usa la copia guardada en el celular.
+- **Cada venta se guarda primero en el celular.** Puedes cerrar la app o apagar el celular: las ventas no se pierden.
+- **Se suben solas** en cuanto hay conexión. Lo intenta cada 30 segundos, en cuanto el celular recupera la señal, al volver a la app y después de cada venta.
+- **Arriba de la pantalla Vender** aparece un aviso amarillo que dice cuántas ventas esperan subir.
+- **El Resumen sin internet** muestra lo vendido en ese celular. Al volver la señal muestra el de todos.
+- **El análisis** sí necesita internet, porque se calcula con las ventas de todos los celulares.
+
+<p align="center"><img src="img/sin-internet.png" alt="La app sin internet: aviso amarillo y ventas pendientes" width="260"></p>
+
+El botón de la esquina indica el estado:
 
 | Botón | Significado | Qué hacer |
 |---|---|---|
@@ -65,12 +76,18 @@ La app está hecha para seguir vendiendo cuando falla la señal. El botón de la
 Tocar el botón fuerza la sincronización en ese momento.
 
 > [!IMPORTANT]
-> **No borres los datos del navegador ni desinstales la app mientras haya pendientes.** Esas ventas solo existen en ese celular hasta que se suben.
+> **No borres los datos del navegador ni desinstales la app mientras haya pendientes.** Esas ventas solo existen en ese celular hasta que se suben. En **Ajustes → Envíos pendientes** ves cuántas hay y cuándo fue la última sincronización correcta.
+>
+> Para que el navegador nunca borre esos datos por falta de espacio, **instala la app en la pantalla de inicio**: así la app pide almacenamiento permanente y Chrome se lo concede.
 
 ## Ver cuánto se ha vendido
 
 - **Resumen → Ver**: total de hoy, ayer, los últimos 7 días o el mes, de **todos** los celulares. Incluye el desglose por forma de pago y los más vendidos.
 - Abajo está la lista de ventas hechas en **este** celular, cada una con su estado: subida o pendiente.
+- **Toca una venta** para ver qué se vendió: cada producto con su cantidad, precio por pieza y subtotal, el total, la forma de pago, quién vendió y, si pagaron en efectivo con un billete, con cuánto pagaron y el cambio. Funciona sin internet.
+  - Las ventas hechas antes de esta función piden sus productos al servidor la primera vez que se abren (necesita internet). Después quedan guardadas en el celular.
+
+  ![Detalle de una venta](img/detalle-venta.png)
 - **📊 Análisis de datos y pronósticos**: ver [analisis.md](analisis.md).
 - **Desde la computadora**: en Supabase abre el **SQL Editor** y ejecuta:
   ```sql

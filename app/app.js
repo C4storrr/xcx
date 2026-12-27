@@ -15,7 +15,8 @@
 
   var K = {
     cfg: 'caja.cfg', prod: 'caja.productos', prodFecha: 'caja.productosFecha',
-    cola: 'caja.cola', errores: 'caja.errores', hist: 'caja.historial', carrito: 'caja.carrito'
+    cola: 'caja.cola', errores: 'caja.errores', hist: 'caja.historial', carrito: 'caja.carrito',
+    ultimaSubida: 'caja.ultimaSubida'
   };
 
   // ------------------------------------------------------------------ utilidades
@@ -24,8 +25,8 @@
     try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; }
   }
   function guardar(k, v) {
-    try { localStorage.setItem(k, JSON.stringify(v)); }
-    catch (e) { aviso('El celular no tiene espacio para guardar datos', true); }
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch (e) { aviso('El celular no tiene espacio para guardar datos', true); return false; }
   }
   function esc(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
@@ -285,7 +286,7 @@
     if (!configurado()) { pintarEstado(); return Promise.resolve(); }
     sincronizando = true; pintarEstado();
     return subirCola()
-      .then(function () { return bajarProductos(forzarProductos); })
+      .then(function () { guardar(K.ultimaSubida, Date.now()); return bajarProductos(forzarProductos); })
       .then(function () { ultimoError = null; }, function (err) { ultimoError = err; })
       .then(function () { sincronizando = false; pintarEstado(); pintarHistorial(); });
   }
@@ -295,7 +296,7 @@
     var el = $('estadoSync'), n = cola.length, txt, clase;
     if (!configurado()) { txt = '⚙ Configurar'; clase = 'off'; }
     else if (sincronizando) { txt = '⟳ Subiendo…'; clase = 'pend'; }
-    else if (ultimoError && ultimoError.tipo === 'red') { txt = 'Sin conexión' + (n ? ' · ' + n + ' pend.' : ''); clase = 'off'; }
+    else if (sinRed()) { txt = 'Sin conexión' + (n ? ' · ' + n + ' pend.' : ''); clase = 'off'; }
     else if (ultimoError && ultimoError.tipo === 'clave') { txt = '⚠ Clave incorrecta'; clase = 'off'; }
     else if (ultimoError) { txt = '⚠ Error' + (n ? ' · ' + n + ' pend.' : ''); clase = 'off'; }
     else if (n) { txt = n + ' pendiente' + (n > 1 ? 's' : ''); clase = 'pend'; }
@@ -303,6 +304,7 @@
     if (errores.length) txt += ' · ' + errores.length + ' con error';
     el.textContent = txt;
     el.className = 'estado ' + clase;
+    pintarBannerSinRed();
     $('nombreTienda').textContent = cfg.vendedor || 'Registro de ventas';
 
     var ventas = 0, prods = 0;
@@ -314,8 +316,26 @@
         info += '<br>· ' + esc(e.tipo) + ': ' + esc(e.error);
       });
     }
+    var ultima = leer(K.ultimaSubida, 0);
+    info += '<br>Última sincronización correcta: ' + (ultima ? fechaCorta(new Date(ultima).toISOString()) : 'todavía ninguna');
     if (ultimoError) info += '<br>Último error: ' + esc(ultimoError.mensaje);
     $('infoCola').innerHTML = info;
+  }
+
+  // sin internet: lo dice el navegador o falló el último intento de conexión
+  function sinRed() {
+    return navigator.onLine === false || !!(ultimoError && ultimoError.tipo === 'red');
+  }
+  function pintarBannerSinRed() {
+    var b = $('bannerSinRed');
+    if (!b) return;
+    var ventas = 0;
+    cola.forEach(function (it) { if (it.tipo === 'venta') ventas++; });
+    if (!configurado() || !sinRed()) { b.className = 'banner-sin-red oculto'; return; }
+    b.className = 'banner-sin-red';
+    $('bannerSinRedTexto').textContent = ventas
+      ? ventas + (ventas === 1 ? ' venta guardada' : ' ventas guardadas') + ' en este celular. Se subirán solas cuando vuelva la señal.'
+      : 'Puedes seguir vendiendo: las ventas se guardan en este celular y se suben solas al volver la señal.';
   }
 
   function totalCarrito() {
@@ -474,12 +494,100 @@
     if (!historial.length) { $('historial').innerHTML = '<div class="vacio">Todavía no hay ventas en este celular.</div>'; return; }
     var html = '';
     historial.slice(0, 50).forEach(function (v) {
-      html += '<li><div class="info"><div class="nombre">' + fechaCorta(v.fecha) +
+      html += '<li data-venta="' + esc(v.id) + '"><div class="info"><div class="nombre">' + fechaCorta(v.fecha) +
         '<span class="etiqueta ' + v.estado + '">' + v.estado + '</span></div>' +
         '<div class="detalle">' + v.articulos + ' art. · ' + esc(v.metodo) + (v.detalle ? ' · ' + esc(v.detalle) : '') + '</div></div>' +
-        '<div class="monto">' + dinero(v.total) + '</div></li>';
+        '<div class="monto">' + dinero(v.total) + '</div><span class="flecha" aria-hidden="true">›</span></li>';
     });
     $('historial').innerHTML = html;
+  }
+
+  // ---------- detalle de una venta de este celular
+  var ventaAbierta = null;
+  var NOMBRE_METODO = { efectivo: '💵 Efectivo', tarjeta: '💳 Tarjeta', transferencia: '📲 Transferencia' };
+  var TEXTO_ESTADO = { pendiente: 'pendiente de subir', enviada: 'ya está en el servidor', error: 'el servidor la rechazó' };
+
+  $('historial').onclick = function (e) {
+    var li = e.target;
+    while (li && li !== this && li.tagName !== 'LI') li = li.parentNode;
+    if (li && li.getAttribute && li.getAttribute('data-venta')) abrirVenta(li.getAttribute('data-venta'));
+  };
+
+  function abrirVenta(id) {
+    var v = null, i;
+    for (i = 0; i < historial.length; i++) if (historial[i].id === id) { v = historial[i]; break; }
+    if (!v) return;
+    ventaAbierta = id;
+    var datos = fechaLarga(v.fecha) + '<br>' + esc(NOMBRE_METODO[v.metodo] || v.metodo) +
+      (v.vendedor ? ' · ' + esc(v.vendedor) : '') +
+      '<br><span class="etiqueta ' + esc(v.estado) + '">' + esc(TEXTO_ESTADO[v.estado] || v.estado) + '</span>' +
+      (v.detalle ? '<br>' + esc(v.detalle) : '');
+    $('ventaTotal').textContent = dinero(v.total);
+    $('ventaDatos').innerHTML = datos;
+    abrirModal('modalVenta');
+    var items = v.items || itemsEnCola(id);
+    if (items) { pintarItemsVenta(v, items, ''); return; }
+    // ventas hechas antes de esta versión: el detalle se pide al servidor
+    pintarItemsVenta(v, [], configurado() ? 'Buscando los productos en el servidor…' : '');
+    if (!configurado()) { pintarItemsVenta(v, [], 'Configura la conexión en Ajustes para ver los productos de esta venta.'); return; }
+    var t = new Date(v.fecha).getTime();
+    rpc('exportar_ventas', {
+      p_desde: new Date(t - 1000).toISOString(), p_hasta: new Date(t + 1000).toISOString(), p_limite: 1000
+    }).then(function (filas) {
+      var r = [];
+      (filas || []).forEach(function (f) {
+        if (f.venta_id === id) r.push({ codigo: f.codigo, nombre: f.nombre, precio: parseFloat(f.precio), cantidad: f.cantidad });
+      });
+      if (r.length) {                       // se guarda para verla después sin internet
+        v.items = r; guardar(K.hist, historial);
+      }
+      if (ventaAbierta === id) pintarItemsVenta(v, r, r.length ? '' : 'No se encontraron los productos de esta venta en el servidor.');
+    }, function (err) {
+      if (ventaAbierta !== id) return;
+      pintarItemsVenta(v, [], err.tipo === 'red'
+        ? 'Sin internet: esta venta es de antes de la actualización y sus productos solo se pueden ver con conexión.'
+        : err.mensaje);
+    });
+  }
+
+  function itemsEnCola(id) {
+    for (var i = 0; i < cola.length; i++) if (cola[i].tipo === 'venta' && cola[i].datos.id === id) return cola[i].datos.items;
+    for (i = 0; i < errores.length; i++) if (errores[i].tipo === 'venta' && errores[i].datos.id === id) return errores[i].datos.items;
+    return null;
+  }
+
+  function fechaLarga(iso) {
+    var d = new Date(iso);
+    var dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    return dias[d.getDay()] + ' ' + dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '/' + d.getFullYear() +
+      ', ' + dos(d.getHours()) + ':' + dos(d.getMinutes());
+  }
+
+  function pintarItemsVenta(v, items, info) {
+    var html = '';
+    items.forEach(function (l) {
+      html += '<li>' + htmlMiniatura(l.codigo, l.nombre) +
+        '<span class="cant">' + l.cantidad + '×</span>' +
+        '<div class="info"><div class="nombre">' + esc(l.nombre) + '</div>' +
+        '<div class="detalle">' + dinero(l.precio) + ' c/u · ' + esc(l.codigo) + '</div></div>' +
+        '<div class="monto">' + dinero(centavos(l.precio) * l.cantidad / 100) + '</div></li>';
+    });
+    if (items.length) {
+      var n = 0;
+      items.forEach(function (l) { n += l.cantidad; });
+      html += '<li class="total-linea"><div class="info">' + n + (n === 1 ? ' artículo' : ' artículos') + ' · Total</div>' +
+        '<div class="monto">' + dinero(v.total) + '</div></li>';
+      if (v.pago != null && centavos(v.pago) > centavos(v.total)) {     // con pago exacto no hay cambio que mostrar
+        html += '<li class="total-linea"><div class="info">Pagó con</div><div class="monto">' + dinero(v.pago) + '</div></li>' +
+          '<li class="total-linea"><div class="info">Cambio</div><div class="monto">' +
+          dinero(Math.max(0, centavos(v.pago) - centavos(v.total)) / 100) + '</div></li>';
+      }
+    }
+    $('ventaTitulo').textContent = items.length ? 'Venta de ' + items.length + (items.length === 1 ? ' producto' : ' productos') : 'Venta';
+    $('ventaItems').innerHTML = html;
+    ponerFotos($('ventaItems'));
+    $('ventaInfo').textContent = info || '';
+    $('ventaInfo').className = info ? 'nota' : 'nota oculto';
   }
 
   // ------------------------------------------------------------------ carrito
@@ -535,10 +643,11 @@
   function abrirModal(id) { $(id).className = 'modal'; }
   function cerrarModal(id) { $(id).className = 'modal oculto'; }
   function hayModalAbierto() {
-    return $('modalProducto').className.indexOf('oculto') < 0 || $('modalCobro').className.indexOf('oculto') < 0;
+    return $('modalProducto').className.indexOf('oculto') < 0 || $('modalCobro').className.indexOf('oculto') < 0 ||
+      $('modalVenta').className.indexOf('oculto') < 0;
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-cerrar]'), function (b) {
-    b.onclick = function () { cerrarModal('modalProducto'); cerrarModal('modalCobro'); };
+    b.onclick = function () { cerrarModal('modalProducto'); cerrarModal('modalCobro'); cerrarModal('modalVenta'); ventaAbierta = null; };
   });
 
   $('btnCobrar').onclick = function () {
@@ -609,8 +718,16 @@
       })
     };
     cola.push({ tipo: 'venta', datos: venta });
-    guardar(K.cola, cola);
-    historial.unshift({ id: venta.id, fecha: venta.fecha, total: t.total, articulos: t.articulos, metodo: venta.metodo_pago, estado: 'pendiente' });
+    if (!guardar(K.cola, cola)) {
+      cola.pop();
+      aviso('No se pudo guardar la venta: el celular no tiene espacio. Libera espacio e intenta de nuevo.', true);
+      return;
+    }
+    historial.unshift({
+      id: venta.id, fecha: venta.fecha, total: t.total, articulos: t.articulos, metodo: venta.metodo_pago, estado: 'pendiente',
+      vendedor: venta.vendedor, items: venta.items,
+      pago: f.metodo.value === 'efectivo' && f.pago.value ? centavos(f.pago.value) / 100 : null
+    });
     if (historial.length > MAX_HISTORIAL) historial.length = MAX_HISTORIAL;
     guardar(K.hist, historial);
     carrito.forEach(function (l) {
@@ -762,6 +879,38 @@
     return { desde: desde.toISOString(), hasta: hasta.toISOString() };
   }
 
+  // Resumen sin internet: solo con las ventas hechas en este celular (están en el historial)
+  function htmlResumenLocal(r) {
+    var desde = new Date(r.desde).getTime(), hasta = new Date(r.hasta).getTime();
+    var total = 0, ventas = 0, arts = 0, metodos = {};
+    historial.forEach(function (v) {
+      var t = new Date(v.fecha).getTime();
+      if (t < desde || t >= hasta) return;
+      total += +v.total || 0; ventas++; arts += +v.articulos || 0;
+      var m = metodos[v.metodo] || (metodos[v.metodo] = { total: 0, ventas: 0 });
+      m.total += +v.total || 0; m.ventas++;
+    });
+    var sel = $('periodoResumen'), etiqueta = sel.options[sel.selectedIndex].text;
+    var html = '<div class="aviso-linea" style="margin:0 0 12px">Sin internet: solo se muestran las ventas de <b>este celular</b>.</div>' +
+      '<span class="rotulo">Vendido en este celular · ' + esc(etiqueta) + '</span>' +
+      '<div class="grande">' + dinero(total) + '</div>' +
+      '<div class="cifras"><div><b>' + ventas + '</b><span>ventas</span></div>' +
+      '<div><b>' + arts + '</b><span>artículos</span></div>' +
+      '<div><b>' + dinero(ventas ? total / ventas : 0) + '</b><span>por venta</span></div></div>';
+    var claves = Object.keys(metodos);
+    if (claves.length) {
+      html += '<div class="subtitulo-tarjeta">Forma de pago</div><div class="barras">';
+      claves.sort(function (a, b) { return metodos[b].total - metodos[a].total; }).forEach(function (k) {
+        var pct = total > 0 ? Math.round(100 * metodos[k].total / total) : 0;
+        html += '<div class="barra-fila"><div class="cab"><span>' + esc(k) + ' · ' + metodos[k].ventas + '</span>' +
+          '<span class="num"><b>' + dinero(metodos[k].total) + '</b> · ' + pct + '%</span></div>' +
+          '<div class="pista"><div class="relleno" style="width:' + pct + '%"></div></div></div>';
+      });
+      html += '</div>';
+    }
+    return html;
+  }
+
   $('btnResumen').onclick = function () {
     var caja = $('resumenServidor');
     caja.innerHTML = '<span class="rotulo">Consultando…</span>';
@@ -799,6 +948,7 @@
       if (cola.length) html += '<div class="aviso-linea">Hay ' + cola.length + ' envío(s) sin subir que todavía no aparecen aquí.</div>';
       caja.innerHTML = html;
     }, function (err) {
+      if (err.tipo === 'red') { caja.innerHTML = htmlResumenLocal(r); return; }
       caja.innerHTML = '<span class="nota error" style="padding:0">' + esc(err.mensaje) + '</span>';
     });
   };
@@ -914,6 +1064,7 @@
   };
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && camaraActiva) detenerCamara();   // ahorrar batería
+    if (!document.hidden) sincronizar();                     // al volver a la app, subir lo pendiente
   });
 
   // ------------------------------------------------------------------ ayuda
@@ -992,10 +1143,17 @@
 
   // ------------------------------------------------------------------ arranque
   window.addEventListener('online', function () { sincronizar(); });
+  window.addEventListener('offline', function () { pintarEstado(); });
   setInterval(function () { sincronizar(); }, CADA_SYNC_MS);
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  if ('serviceWorker' in navigator &&
+      (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))) {
     navigator.serviceWorker.register('sw.js').catch(function () { });
+  }
+  // Pedir almacenamiento "persistente": así el navegador no borra las ventas pendientes
+  // aunque el celular se quede con poco espacio (Chrome lo concede a las apps instaladas o muy usadas).
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persisted().then(function (ya) { if (!ya) return navigator.storage.persist(); }).catch(function () { });
   }
 
   pintarCarrito();

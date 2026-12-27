@@ -2,6 +2,37 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). El número de versión es el de `VERSION` en `app/sw.js`.
 
+## [caja-v6.1] - 2026-12-26
+
+### Agregado
+- **Detalle de cada venta**: en Resumen → "Ventas de este celular", al tocar una venta se ven sus productos con cantidad, precio por pieza y subtotal, además del total, la forma de pago, quién vendió y el pago y cambio en efectivo. Funciona sin internet.
+- Las ventas hechas con versiones anteriores traen sus productos del servidor la primera vez que se abren. No hace falta volver a ejecutar `esquema.sql`.
+- Prueba automática `pruebas/probar_detalle_venta.py`.
+
+## [caja-v6] - 2026-12-26
+
+### Agregado
+- **Aviso "Sin internet"** en la pantalla Vender, con el número de ventas guardadas que esperan subir.
+- **Resumen sin internet**: muestra lo vendido en ese celular.
+- **Almacenamiento permanente** (`navigator.storage.persist()`): el navegador no borra las ventas pendientes aunque falte espacio.
+- La app sincroniza también al volver a ella. Ajustes muestra la hora de la última sincronización correcta.
+- Prueba automática `pruebas/probar_sin_internet.py` con un navegador real:
+  - modo avión;
+  - cerrar y reabrir sin internet;
+  - reconexión sin duplicados;
+  - señal débil;
+  - actualización de versión.
+
+### Cambiado
+- **El service worker sirve primero la copia guardada**:
+  - la app abre al instante aunque la señal sea muy mala;
+  - las versiones nuevas se descargan completas en segundo plano y se usan al volver a abrir;
+  - ya no hace falta cambiar `VERSION` en cada publicación.
+
+### Corregido
+- Si el celular no tiene espacio para guardar una venta, ya no se vacía el carrito: se avisa y se conserva.
+- El aviso flotante ya no se parte en dos líneas sin necesidad.
+
 ## [caja-v5] - 2026-12-26
 
 ### Cambiado
