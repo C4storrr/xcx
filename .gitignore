@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Datos generados (se recrean con analisis/generar_datos_demo.py y el notebook)
+analisis/datos_demo/
+analisis/resultados/
+
+# Claves y configuración local
+.env
+.env.*
+*.local.json
+
+# Editor / sistema
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

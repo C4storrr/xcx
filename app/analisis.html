@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6f43">
+  <title>Análisis de ventas</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="analisis.css">
+</head>
+<body class="viz-root">
+  <header class="barra">
+    <a href="index.html" class="volver">← Caja</a>
+    <div class="titulo">Análisis de ventas</div>
+    <span></span>
+  </header>
+
+  <!-- Filtros: una sola fila arriba, afectan a todo lo de abajo -->
+  <div class="filtros">
+    <select id="periodo" aria-label="Periodo">
+      <option value="7">Últimos 7 días</option>
+      <option value="30">Últimos 30 días</option>
+      <option value="90" selected>Últimos 90 días</option>
+      <option value="mes">Este mes</option>
+      <option value="mes_ant">Mes pasado</option>
+    </select>
+    <label class="filtro-num">Entrega del proveedor
+      <input id="entrega" type="number" min="1" max="30" value="3"> días
+    </label>
+    <button type="button" id="btnActualizar" class="btn btn-primario">Actualizar</button>
+  </div>
+  <div id="mensaje" class="nota"></div>
+
+  <main id="contenido" class="oculto">
+    <!-- Indicadores -->
+    <section class="tarjeta">
+      <div class="etiqueta-sec" id="rangoTexto"></div>
+      <div class="hero">
+        <div class="hero-label">Total vendido</div>
+        <div class="hero-valor" id="heroTotal"></div>
+        <div class="delta" id="heroDelta"></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Tendencia y pronóstico</h2>
+      <p class="sub" id="subPronostico"></p>
+      <div class="leyenda" id="leyTendencia"></div>
+      <div class="grafica" id="gTendencia"></div>
+      <ul class="hallazgos" id="anomalias"></ul>
+      <details><summary>Ver tabla</summary><div id="tTendencia"></div></details>
+    </section>
+
+    <section class="tarjeta">
+      <h2>¿Cuándo se vende más?</h2>
+      <p class="sub" id="subHoras"></p>
+      <div class="grafica" id="gHoras"></div>
+      <div class="escala"><span>Menos ventas</span><span class="escala-barra" id="escalaBarra"></span><span>Más ventas</span></div>
+      <details><summary>Ver tabla</summary><div id="tHoras"></div></details>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Productos estrella (análisis ABC)</h2>
+      <p class="sub" id="subABC"></p>
+      <div class="leyenda" id="leyABC"></div>
+      <div class="segmentada" id="segABC"></div>
+      <div class="grafica" id="gProductos"></div>
+      <details><summary>Ver tabla de todos los productos</summary><div id="tProductos"></div></details>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Resurtido</h2>
+      <p class="sub" id="subResurtido"></p>
+      <div id="tResurtido"></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Se compran juntos</h2>
+      <p class="sub">Pares de productos que aparecen juntos en el mismo ticket mucho más de lo que pasaría por casualidad. Úsalos para acomodarlos cerca o armar combos.</p>
+      <ul class="hallazgos" id="pares"></ul>
+      <details><summary>Ver tabla</summary><div id="tPares"></div></details>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Efecto de los cambios de precio</h2>
+      <p class="sub">Se compara cuántas unidades se venden por cada 100 ventas de la tienda, para no confundir el efecto del precio con días de más o menos clientes.</p>
+      <div id="tPrecios"></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Dinero parado</h2>
+      <p class="sub">Productos del catálogo que no se vendieron en el periodo.</p>
+      <div id="tParados"></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Formas de pago y cajas</h2>
+      <div class="leyenda" id="leyPago"></div>
+      <div class="segmentada" id="segPago"></div>
+      <div id="tVendedores"></div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip oculto" role="status"></div>
+  <script src="analisis.js"></script>
+</body>
+</html>
