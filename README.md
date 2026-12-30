@@ -38,6 +38,7 @@ La guía completa está en **[docs/instalacion.md](docs/instalacion.md)**.
 |---|---|---|
 | [Instalación](docs/instalacion.md) | Dueño de la tienda | Crear la base de datos, publicar la app, configurar celulares, actualizar. |
 | [Uso diario](docs/uso.md) | Quien atiende la caja | Vender, cobrar, productos y fotos, trabajar sin internet, problemas comunes. |
+| [Importar catálogo](docs/importar-catalogo.md) | Dueño de la tienda | Cargar de una vez cientos de productos con foto desde una tienda en línea. |
 | [Análisis de datos](docs/analisis.md) | Dueño / analista | Qué muestra el panel, cómo se calcula cada cosa y cómo usar el notebook. |
 | [Arquitectura](docs/arquitectura.md) | Desarrolladores | Cómo está hecho: modelo de datos, API, seguridad, sincronización, fotos. |
 | [Desarrollo y pruebas](docs/desarrollo.md) | Desarrolladores | Servidor local, pruebas de la base de datos, datos de ejemplo, convenciones. |

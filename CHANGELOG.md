@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). El número de versión es el de `VERSION` en `app/sw.js`.
 
+## Herramientas - 2026-12-29
+
+### Agregado
+- **`herramientas/importar_catalogo.py`**: importa productos con código de barras, nombre, precio y foto desde una tienda en línea Ecometri (Supermercado Mercafacil).
+  - Un perfil "tienda de barrio" deja unos 3.000 productos básicos.
+  - El resultado se revisa en Excel antes de subirlo.
+  - Sube a la base de datos con las mismas funciones que usa la app, con fotos de 400 px.
+  - Repetirlo es seguro: no cambia tus precios.
+  - Ver [docs/importar-catalogo.md](docs/importar-catalogo.md).
+- Prueba automática `pruebas/probar_importar_catalogo.py`.
+
 ## [caja-v6.2] - 2026-12-29
 
 ### Corregido
