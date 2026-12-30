@@ -109,5 +109,6 @@ Tocar el botón fuerza la sincronización en ese momento.
 | **La cámara no lee** | Más luz, aleja un poco el celular y mantenlo quieto. Si la cámara no enfoca de cerca, usa un lector USB o Bluetooth. |
 | **Se queda en "pendientes"** | Revisa el internet y toca el botón de estado. Si nadie usó la app en 7 días, el proyecto de Supabase se pausó: reactívalo en supabase.com con **Restore project**. |
 | **Dice "con error"** | El servidor rechazó un dato, por ejemplo un precio inválido. En **Ajustes** ves el detalle; con **Descartar errores** lo quitas de la cola. |
+| **Otro celular no se conecta** | Lee el mensaje rojo de Ajustes: dice si falla la clave pública, la clave de la tienda o la URL. La clave de la tienda se escribe con las mismas mayúsculas que en Supabase. Ver [Conectar más celulares](instalacion.md#conectar-más-celulares). |
 | **Otro celular no ve un producto nuevo** | Toca el botón de estado para sincronizar. El catálogo también se actualiza solo. |
 | **La app se ve vieja después de actualizar** | Ciérrala por completo y vuelve a abrirla con internet. |

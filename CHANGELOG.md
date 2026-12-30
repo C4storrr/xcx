@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). El número de versión es el de `VERSION` en `app/sw.js`.
 
+## [caja-v6.2] - 2026-12-29
+
+### Corregido
+- **Conectar otro celular fallaba por cómo escribe el teclado**: la app ahora corrige la mayúscula que el teclado pone al inicio de la clave pública, los espacios y saltos de línea, la URL sin `https://` o con `/rest/v1`, y la dirección del panel de Supabase. Los campos de Ajustes ya no se autocorrigen.
+- El navegador ya no bloquea la URL escrita sin `https://`.
+
+### Agregado
+- Mensajes claros en español cuando falla la conexión: clave pública rechazada, clave de la tienda incorrecta o URL que no responde.
+- La app rechaza la clave **secreta** de Supabase y no la guarda.
+- Prueba automática `pruebas/probar_varios_celulares.py`.
+
 ## [caja-v6.1] - 2026-12-26
 
 ### Agregado

@@ -106,18 +106,19 @@
 
   <!-- ===================== AJUSTES ===================== -->
   <section id="tab-ajustes" class="tab">
-    <form id="formAjustes" class="formulario" autocomplete="off">
+    <form id="formAjustes" class="formulario" autocomplete="off" novalidate>
       <div class="tarjeta">
         <span class="seccion-titulo">Conexión con Supabase</span>
         <label>URL del proyecto
-          <input name="url" type="url" placeholder="https://xxxx.supabase.co" required>
+          <input name="url" type="url" inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co" required>
         </label>
         <label>Clave pública
-          <input name="key" type="text" placeholder="eyJhbGciOi… o sb_publishable_…" required>
+          <input name="key" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="eyJhbGciOi… o sb_publishable_…" required>
           <span class="ayuda-campo">La «anon» o «publishable». Nunca la service_role.</span>
         </label>
         <label>Clave de la tienda
-          <input name="clave" type="password" placeholder="La que pusiste en la tabla config" required>
+          <input name="clave" type="password" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="La que pusiste en la tabla config" required>
+          <span class="ayuda-campo">Igual que en Supabase: cuentan las mayúsculas.</span>
         </label>
       </div>
       <div class="tarjeta">
@@ -250,6 +251,7 @@
           <li>En <b>Ajustes</b> pon los mismos datos de conexión, pero un <b>nombre de caja o vendedor</b> distinto en cada uno.</li>
           <li>Los productos, precios y fotos se comparten. En el <b>análisis</b> puedes ver cuánto vendió cada caja.</li>
         </ol>
+        <p>No hay límite de celulares. La forma más fácil de pasar los datos: en el celular que ya funciona, copia la URL y la clave pública de <b>Ajustes</b> y mándatelas por WhatsApp a ti mismo; en el otro celular, cópialas y pégalas.</p>
       </div>
     </details>
 
@@ -262,6 +264,7 @@
           <li><b>Se queda en "pendientes":</b> revisa el internet y toca el botón de arriba. Si el proyecto de Supabase estuvo 7 días sin uso, hay que reactivarlo en supabase.com.</li>
           <li><b>"Con error":</b> el servidor rechazó algo (por ejemplo, un precio inválido). En Ajustes ves el detalle y puedes descartarlo.</li>
           <li><b>No veo un producto que dio de alta otro celular:</b> toca el botón de arriba para sincronizar.</li>
+          <li><b>Otro celular no se conecta:</b> lee el mensaje rojo de Ajustes, dice qué dato está mal. Lo más común es la <b>clave de la tienda</b>: se escribe igual que en Supabase, con las mismas mayúsculas.</li>
         </ul>
       </div>
     </details>

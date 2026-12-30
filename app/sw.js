@@ -11,7 +11,7 @@
  * VERSION solo da nombre a la copia guardada. No hace falta cambiarla al modificar archivos;
  * cambiarla obliga a todos los celulares a descargar todo desde cero.
  * Si agregas un archivo a la app, súmalo a LOCALES. */
-var VERSION = 'caja-v6.1';
+var VERSION = 'caja-v6.2';
 var LOCALES = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'analisis.html', 'analisis.css', 'analisis.js'

@@ -23,6 +23,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, '..', 'app')
 ESQUEMA = os.path.join(AQUI, '..', 'supabase', 'esquema.sql')
 CLAVE = '1234'
+CLAVES_PUBLICAS = {'prueba', 'sb_publishable_Prueba123'}   # claves públicas que acepta el servidor de prueba
 estado = {'offline': False, 'lento': 0, 'version_prueba': 0}
 
 
@@ -129,6 +130,8 @@ class H(SimpleHTTPRequestHandler):
             return
         if not self.headers.get('apikey'):
             return self.responder(401, {'message': 'No API key found in request'})
+        if self.headers.get('apikey') not in CLAVES_PUBLICAS:         # como Supabase con una clave mal copiada
+            return self.responder(401, {'message': 'Invalid API key', 'hint': 'Double check your Supabase `anon` or `service_role` API key.'})
         n = int(self.headers.get('Content-Length') or 0)
         params = json.loads(self.rfile.read(n) or b'{}')
         fn = ruta.rsplit('/', 1)[1]
