@@ -9,6 +9,9 @@ venv/
 analisis/datos_demo/
 analisis/resultados/
 
+# Importación de catálogo (datos y fotos de otra tienda: no se publican)
+importacion/
+
 # Claves y configuración local
 .env
 .env.*

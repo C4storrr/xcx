@@ -103,6 +103,8 @@ Hay dos formas, y se pueden combinar:
 
   Deja `stock` vacío en los productos cuyas existencias no quieras controlar.
 
+- **Con foto, desde una tienda en línea**: el script `herramientas/importar_catalogo.py` baja unos 3.000 productos típicos de tienda de barrio con su foto. Los revisas en Excel y los sube. Ver [importar-catalogo.md](importar-catalogo.md).
+
 ## 5. Actualizar a una versión nueva
 
 1. **Base de datos**: vuelve a pegar y ejecutar **completo** `supabase/esquema.sql` en el SQL Editor. Es seguro: no borra datos, solo agrega o actualiza tablas y funciones.

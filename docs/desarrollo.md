@@ -97,6 +97,23 @@ Levanta su propio PostgreSQL temporal, carga los datos de ejemplo y comprueba:
 
 Termina con `TODO CORRECTO` o con la lista de lo que falló.
 
+## Prueba del importador de catálogo
+
+```bash
+pip install -r herramientas/requirements.txt
+python pruebas/probar_importar_catalogo.py
+```
+
+No toca ninguna tienda real. Levanta una tienda Ecometri falsa (categorías, API con páginas y fotos PNG/JPEG) y el servidor de prueba de la app. Comprueba:
+
+- el filtro de tienda de barrio;
+- la limpieza y validación de códigos;
+- leer un CSV guardado por Excel (con `;`, en cp1252 y con precios como `2.800`);
+- que `--prueba` no suba nada;
+- que las fotos queden en JPEG de 400 px con fondo blanco;
+- que repetirlo no duplique ni cambie precios;
+- `--actualizar` y el rechazo de claves equivocadas o de la clave secreta.
+
 ## Datos de ejemplo
 
 ```bash

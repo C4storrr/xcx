@@ -1,0 +1,2 @@
+# Para herramientas/importar_catalogo.py (reduce y convierte las fotos)
+pillow>=10
