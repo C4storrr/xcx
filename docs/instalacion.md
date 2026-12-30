@@ -69,10 +69,19 @@ Sirve cualquier hosting de archivos estáticos con https. Sube el contenido de `
    - **Clave de la tienda** del paso 1.4.
    - **Nombre del vendedor / caja**: distinto en cada celular, por ejemplo `Caja 1 - María`. Sirve para saber quién vendió qué.
    - **Símbolo de moneda**, si no es `$`.
-4. Pulsa **Guardar y probar conexión**. Debe decir `✓ Conexión correcta`.
+4. Pulsa **Guardar y probar conexión**. Debe decir `✓ Conexión correcta`. Si no, el mensaje rojo dice qué dato revisar.
 5. Instálala como app:
    - **Android**: menú **⋮ → Agregar a pantalla de inicio**.
    - **iPhone**: botón **Compartir → Agregar a inicio**.
+
+### Conectar más celulares
+
+No hay límite: todos los celulares usan **los mismos tres datos** (URL, clave pública y clave de la tienda) y cada uno un nombre de caja distinto.
+
+- La clave pública es larga. En vez de escribirla a mano, cópiala desde Ajustes del celular que ya funciona (o desde Supabase), mándatela por WhatsApp y pégala en el otro celular.
+- La app corrige sola lo que suelen meter los teclados: mayúscula al inicio, espacios, saltos de línea, la URL sin `https://` o con `/rest/v1` al final, e incluso la dirección del panel de Supabase.
+- La **clave de la tienda** sí se escribe exactamente igual que en Supabase, con las mismas mayúsculas.
+- Si por error pegas la clave **secreta** (`sb_secret_…`), la app la rechaza y no la guarda.
 
 ### Requisitos del celular
 

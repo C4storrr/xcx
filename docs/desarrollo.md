@@ -58,6 +58,14 @@ Usa el Edge o Chrome que ya tengas instalado, sin descargar otro navegador. Arra
 
 Termina con `TODO CORRECTO`. También guarda la captura `docs/img/sin-internet.png`.
 
+### Varios celulares
+
+```bash
+python pruebas/probar_varios_celulares.py        # mismas opciones: --chrome, --ver
+```
+
+Conecta tres celulares a la vez (uno con mayúscula al inicio y espacios, otro con la clave en dos líneas y la URL con `/rest/v1`), vende desde los tres, da de alta un producto en uno y comprueba que llega a los demás. También revisa los mensajes de clave pública, clave de la tienda y URL equivocadas, y que la clave secreta se rechace. El servidor de prueba solo acepta las claves públicas de `CLAVES_PUBLICAS`, igual que Supabase responde `401 Invalid API key`.
+
 ### Detalle de una venta
 
 ```bash
@@ -133,7 +141,7 @@ jupyter nbconvert --to notebook --execute --inplace analisis/analisis_ventas.ipy
 
 ## Publicar una versión
 
-1. Corre `python pruebas/probar_sql.py` si cambiaste el esquema, y `python pruebas/probar_sin_internet.py` y `python pruebas/probar_detalle_venta.py` si tocaste la app.
+1. Corre `python pruebas/probar_sql.py` si cambiaste el esquema, y `python pruebas/probar_sin_internet.py`, `python pruebas/probar_detalle_venta.py` y `python pruebas/probar_varios_celulares.py` si tocaste la app.
 2. Si agregaste archivos a `app/`, súmalos a `LOCALES` en `app/sw.js`.
 3. Revisa a mano la caja y el panel con `python pruebas/servidor_simulado.py --demo`.
 4. Anota los cambios en [CHANGELOG.md](../CHANGELOG.md).

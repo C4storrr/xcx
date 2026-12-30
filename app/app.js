@@ -184,10 +184,19 @@
         if (xhr.status >= 200 && xhr.status < 300) { resolve(datos); return; }
         var msg = (datos && (datos.message || datos.msg || datos.error)) || ('Error ' + xhr.status);
         var tipo = (xhr.status === 401 || xhr.status === 403) ? 'clave' : 'servidor';
+        if (xhr.status === 401 || (/api key/i.test(msg) && xhr.status < 500)) {
+          msg = 'Supabase no acepta la clave pública. Cópiala otra vez completa (empieza con sb_publishable_ o eyJ) ' +
+            'y revisa que la URL sea la del mismo proyecto.';
+        } else if (xhr.status === 403 && /clave de tienda/i.test(msg)) {
+          msg = 'Clave de la tienda incorrecta. Escríbela igual que en Supabase (cuentan las mayúsculas).';
+        }
         if (xhr.status === 404) msg = 'No se encontró la función "' + fn + '". ¿Ejecutaste el archivo SQL en Supabase?';
         reject({ tipo: tipo, status: xhr.status, mensaje: msg });
       };
-      xhr.onerror = xhr.ontimeout = function () { reject({ tipo: 'red', mensaje: 'Sin conexión con el servidor' }); };
+      xhr.onerror = xhr.ontimeout = function () {
+        reject({ tipo: 'red', mensaje: navigator.onLine === false ? 'Sin conexión con el servidor'
+          : 'No se pudo conectar con el servidor. Si este celular tiene internet, revisa la URL del proyecto (https://….supabase.co).' });
+      };
       var cuerpo = { p_clave: cfg.clave };
       for (var k in params) if (params.hasOwnProperty(k)) cuerpo[k] = params[k];
       xhr.send(JSON.stringify(cuerpo));
@@ -959,10 +968,47 @@
     f.url.value = cfg.url || ''; f.key.value = cfg.key || ''; f.clave.value = cfg.clave || '';
     f.vendedor.value = cfg.vendedor || ''; f.moneda.value = cfg.moneda || '$';
   }
+  // Los teclados de los celulares ponen mayúscula al inicio, agregan espacios o cortan la línea al pegar.
+  // Se corrige aquí para que conectar otro celular no falle por eso.
+  function limpiarUrl(t) {
+    t = String(t || '').replace(/\s+/g, '');
+    var panel = /supabase\.com\/dashboard\/project\/([a-z0-9]+)/i.exec(t);      // pegaron la dirección del panel
+    if (panel) return 'https://' + panel[1].toLowerCase() + '.supabase.co';
+    t = t.replace(/^https?:\/\//i, '').replace(/\/(rest|auth)\/v1.*$/i, '').replace(/\/+$/, '');
+    if (!t) return '';
+    if (/\.supabase\.co$/i.test(t)) t = t.toLowerCase();
+    var local = /^(localhost|127\.0\.0\.1)(:|$)/.test(t);
+    return (local ? 'http://' : 'https://') + t;
+  }
+  function limpiarClavePublica(t) {
+    t = String(t || '').replace(/\s+/g, '');                      // una clave nunca lleva espacios
+    if (/^sb_publishable_/i.test(t)) t = 'sb_publishable_' + t.substr(15);
+    else if (/^eyj/i.test(t)) t = 'eyJ' + t.substr(3);
+    return t;
+  }
+  function esClaveSecreta(k) {
+    if (/^sb_secret_/i.test(k)) return true;
+    if (!/^eyJ/.test(k) || !window.atob) return false;
+    try {                                                        // clave «service_role» antigua (JWT)
+      var cuerpo = k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (cuerpo.length % 4) cuerpo += '=';
+      return JSON.parse(atob(cuerpo)).role === 'service_role';
+    } catch (e) { return false; }
+  }
   $('formAjustes').onsubmit = function (e) {
     e.preventDefault();
     var f = this, res = $('resultadoAjustes');
-    cfg.url = f.url.value.trim(); cfg.key = f.key.value.trim(); cfg.clave = f.clave.value;
+    cfg.url = limpiarUrl(f.url.value); cfg.key = limpiarClavePublica(f.key.value); cfg.clave = f.clave.value.trim();
+    f.url.value = cfg.url; f.key.value = cfg.key;           // que se vea lo que se va a usar
+    var problema = !cfg.url ? 'Falta la URL del proyecto.' : !cfg.key ? 'Falta la clave pública.' :
+      !cfg.clave ? 'Falta la clave de la tienda.' : esClaveSecreta(cfg.key) ?
+      'Esa es la clave SECRETA de Supabase: no la uses aquí. Copia la «publishable» (sb_publishable_…) o la «anon».' : '';
+    if (problema) {
+      if (esClaveSecreta(cfg.key)) { cfg.key = ''; f.key.value = ''; }
+      guardar(K.cfg, cfg);
+      res.className = 'nota error'; res.textContent = '✗ ' + problema;
+      return;
+    }
     cfg.vendedor = f.vendedor.value.trim(); cfg.moneda = f.moneda.value.trim() || '$';
     guardar(K.cfg, cfg);
     res.className = 'nota'; res.textContent = 'Probando conexión…';

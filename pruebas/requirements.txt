@@ -3,5 +3,5 @@ pixeltable-pgserver
 psycopg[binary]>=3.1
 # Solo para pruebas/probar_sql.py
 pandas>=2.0
-# Solo para pruebas/probar_sin_internet.py y probar_detalle_venta.py (usa el Edge o Chrome instalado)
+# Solo para pruebas/probar_sin_internet.py, probar_detalle_venta.py y probar_varios_celulares.py (usa el Edge o Chrome instalado)
 playwright>=1.40
